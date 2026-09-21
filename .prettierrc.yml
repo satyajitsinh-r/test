@@ -1,0 +1,14 @@
+trailingComma: "es5"
+tabWidth: 2
+semi: true
+singleQuote: false
+bracketSpacing: true
+printWidth: 80
+singleQuote": false
+jsxBracketSameLine: true
+overrides:
+  - files:
+      - "routes/api.js"
+      - "routes/paths.js"
+    options:
+      printWidth: 200

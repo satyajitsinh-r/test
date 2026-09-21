@@ -1,0 +1,20 @@
+version: "3"
+services:
+  currindaappnext:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: "${TARGET}"
+    ports:
+      - "${PORT}:${PORT}"
+    volumes:
+        - ./:/app
+    env_file:
+        - .env
+    command: ${RUN}
+    networks:
+      - currindav2app
+networks:
+  currindav2app:
+    external:
+      name: currinda-api_currindav2app

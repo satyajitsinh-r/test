@@ -1,0 +1,77 @@
+# This is a sample build configuration for PHP.
+# Check our guides at https://confluence.atlassian.com/x/e8YWN for more examples.
+# Only use spaces to indent your .yml configuration.
+# -----
+# You can specify a custom docker image from Docker Hub as your build environment.
+
+definitions:
+  steps:
+    - step: &Server-side-step
+        name: Building App Bundle
+        caches:
+          - node
+        script:
+          - apt-get update
+          - apt-get install zip
+          - npm install
+          - npm run build
+          - zip -r --symlinks applicationZip_v2.zip . -x node_modules/\* .git/\*
+        artifacts:
+          - applicationZip_v2.zip
+image: node:current
+pipelines:
+  pull-requests:
+    "**":
+      - step: *Server-side-step
+  custom:
+    deploy-to-demo:
+      - step: *Server-side-step
+      - step:
+          name: Deploy to Aws Demo
+          deployment: Demo
+          script:
+            - echo "Building Aws EB deploy"
+            - pipe: atlassian/aws-elasticbeanstalk-deploy:0.5.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+                APPLICATION_NAME: $APPLICATION_NAME
+                ENVIRONMENT_NAME: $ENVIRONMENT_NAME
+                ZIP_FILE: "$BITBUCKET_CLONE_DIR/applicationZip_v2.zip"
+                S3_BUCKET: $S3_BUCKET
+                VERSION_LABEL: "deploy-$BITBUCKET_BUILD_NUMBER-demo"
+    deploy-to-staging:
+      - step: *Server-side-step
+      - step:
+          name: Deploy to Aws Staging
+          deployment: Staging
+          script:
+            - echo "Building Aws EB deploy"
+            - pipe: atlassian/aws-elasticbeanstalk-deploy:0.5.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+                APPLICATION_NAME: $APPLICATION_NAME
+                ENVIRONMENT_NAME: $ENVIRONMENT_NAME
+                ZIP_FILE: "$BITBUCKET_CLONE_DIR/applicationZip_v2.zip"
+                S3_BUCKET: $S3_BUCKET
+                VERSION_LABEL: "deploy-$BITBUCKET_BUILD_NUMBER-staging"
+    deploy-to-currinda2:
+      - step: *Server-side-step
+      - step:
+          name: Deploy to Aws Staging
+          deployment: Currinda2
+          script:
+            - echo "Building Aws EB deploy"
+            - pipe: atlassian/aws-elasticbeanstalk-deploy:0.5.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+                APPLICATION_NAME: $APPLICATION_NAME
+                ENVIRONMENT_NAME: $ENVIRONMENT_NAME
+                ZIP_FILE: "$BITBUCKET_CLONE_DIR/applicationZip_v2.zip"
+                S3_BUCKET: $S3_BUCKET
+                VERSION_LABEL: "deploy-$BITBUCKET_BUILD_NUMBER-staging"
